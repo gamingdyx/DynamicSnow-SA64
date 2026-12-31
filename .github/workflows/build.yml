@@ -1,0 +1,29 @@
+name: Build Dynamic Snow SA64
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android NDK
+        run: sdkmanager --install "ndk;27.2.12479018"
+      - name: Build ARM64 shared library
+        run: |
+          "$ANDROID_HOME/ndk/27.2.12479018/ndk-build" \
+            NDK_PROJECT_PATH=. \
+            APP_BUILD_SCRIPT=Android.mk \
+            NDK_APPLICATION_MK=Application.mk \
+            NDK_OUT=build/obj \
+            NDK_LIBS_OUT=build/libs
+      - name: Upload library artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DynamicSnowSA64-arm64
+          path: build/libs/arm64-v8a/libDynamicSnowSA64.so
