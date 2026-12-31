@@ -1,8 +1,9 @@
 name: Build Dynamic Snow SA64
+
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
 
 jobs:
   build:
@@ -10,10 +11,16 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: 15859902
+          packages: ''
+
       - name: Install Android NDK
         run: sdkmanager --install "ndk;27.2.12479018"
+
       - name: Build ARM64 shared library
         run: |
           "$ANDROID_HOME/ndk/27.2.12479018/ndk-build" \
@@ -22,6 +29,7 @@ jobs:
             NDK_APPLICATION_MK=Application.mk \
             NDK_OUT=build/obj \
             NDK_LIBS_OUT=build/libs
+
       - name: Upload library artifact
         uses: actions/upload-artifact@v4
         with:
